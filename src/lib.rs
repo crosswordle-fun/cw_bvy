@@ -1,3 +1,4 @@
+pub mod wordle;
 use bevy::prelude::*;
 
 pub fn game_plugin(app: &mut App) {
