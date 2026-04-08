@@ -1,0 +1,5 @@
+use bevy::prelude::*;
+
+pub fn game_plugin(app: &mut App) {
+    app.add_plugins(DefaultPlugins);
+}
