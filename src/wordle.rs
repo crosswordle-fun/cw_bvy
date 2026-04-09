@@ -1,21 +1,10 @@
-pub const CROSSWORD_SIZE: usize = 99;
-pub const CROSSWORD_CENTER: i32 = CROSSWORD_SIZE as i32 / 2;
-pub const FRAGMENT_EXP: u32 = 500;
-pub const TILE_EXP: u32 = 1000;
-pub const WORD_LENGTH: usize = 5;
-pub const WORDLE_LEVEL_EXP: u32 = 100;
-pub const WORDLE_LIST: [&str; 100] = [
-    "crane", "slate", "brink", "charm", "glove", "proud", "waltz", "flint", "smoke", "jumpy",
-    "trace", "vigor", "blush", "candy", "mirth", "swoop", "knelt", "grape", "fable", "shard",
-    "plant", "cider", "house", "ocean", "quilt", "spark", "drift", "bacon", "lemon", "tiger",
-    "piano", "roast", "clove", "sniff", "badge", "coral", "diner", "ember", "froth", "gleam",
-    "hover", "inbox", "joker", "knead", "lilac", "maple", "nylon", "olive", "penny", "quirk",
-    "raven", "solar", "tonic", "urban", "vivid", "woven", "xylem", "yacht", "zesty", "adobe",
-    "bison", "comet", "droid", "elbow", "frost", "giant", "hazel", "ivory", "jolly", "karma",
-    "latch", "medal", "noble", "otter", "pearl", "queen", "radar", "safer", "tempo", "unify",
-    "valet", "weary", "xenon", "young", "zonal", "aisle", "briar", "cabin", "delta", "eager",
-    "faith", "golem", "honey", "ionic", "jaunt", "kayak", "lunar", "mango", "niche", "orbit",
-];
+use crate::{
+    config::{
+        CROSSWORD_CENTER, CROSSWORD_SIZE, FRAGMENT_EXP, TILE_EXP, WORD_LENGTH, WORDLE_LEVEL_EXP,
+        WORDLE_LIST,
+    },
+    helpers::wordle_progress,
+};
 
 pub struct CWGameState {
     pub player: Player,
@@ -95,6 +84,8 @@ impl CWGameState {
 
     pub fn crossword_insert_fragment(&mut self, f_idx: usize, x: usize, y: usize) {
         assert!(f_idx < 26);
+        assert!(x < CROSSWORD_SIZE);
+        assert!(y < CROSSWORD_SIZE);
 
         let player_has_fragment = self.player.fragments[f_idx] > 0;
         let fragment_dne_at_xy = self.crossword.fragment[y][x].is_none();
@@ -120,6 +111,8 @@ impl CWGameState {
 
     pub fn crossword_insert_tile(&mut self, t_idx: usize, x: usize, y: usize) {
         assert!(t_idx < 26);
+        assert!(x < CROSSWORD_SIZE);
+        assert!(y < CROSSWORD_SIZE);
 
         let player_has_tile = self.player.tiles[t_idx] > 0;
         let frag_dse_at_xy = self.crossword.fragment[y][x].is_some();
@@ -184,36 +177,4 @@ pub struct CrosswordGame {
     pub fragment_exp: [[u32; CROSSWORD_SIZE]; CROSSWORD_SIZE],
     pub tile: [[Option<char>; CROSSWORD_SIZE]; CROSSWORD_SIZE],
     pub tile_exp: [[u32; CROSSWORD_SIZE]; CROSSWORD_SIZE],
-}
-
-fn wordle_progress(
-    solution: [char; WORD_LENGTH],
-    guess: [char; WORD_LENGTH],
-) -> [Progress; WORD_LENGTH] {
-    let mut hints = [Progress::Absent; WORD_LENGTH];
-    let mut unmatched_solution = [None; WORD_LENGTH];
-
-    for i in 0..WORD_LENGTH {
-        if solution[i] == guess[i] {
-            hints[i] = Progress::Correct;
-        } else {
-            unmatched_solution[i] = Some(solution[i]);
-        }
-    }
-
-    for i in 0..WORD_LENGTH {
-        if hints[i] == Progress::Correct {
-            continue;
-        }
-
-        if let Some(match_index) = unmatched_solution
-            .iter()
-            .position(|candidate| *candidate == Some(guess[i]))
-        {
-            hints[i] = Progress::Present;
-            unmatched_solution[match_index] = None;
-        }
-    }
-
-    hints
 }

@@ -1,3 +1,5 @@
+pub mod config;
+pub mod helpers;
 pub mod wordle;
 use bevy::prelude::*;
 
