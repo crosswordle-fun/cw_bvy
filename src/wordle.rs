@@ -1,7 +1,7 @@
 use crate::{
     config::{
-        CROSSWORD_CENTER, CROSSWORD_SIZE, FRAGMENT_EXP, TILE_EXP, WORD_LENGTH, WORDLE_LEVEL_EXP,
-        WORDLE_LIST,
+        CROSSWORD_CENTER, CROSSWORD_SIZE, FRAGMENT_EXP, NUM_OF_LETTERS, TILE_EXP, WORD_LENGTH,
+        WORDLE_LEVEL_EXP, WORDLE_LIST,
     },
     helpers::wordle_progress,
 };
@@ -16,8 +16,8 @@ impl CWGameState {
     pub fn new() -> Self {
         let player = Player {
             exp: 0,
-            fragments: [0; 26],
-            tiles: [0; 26],
+            fragments: [0; NUM_OF_LETTERS],
+            tiles: [0; NUM_OF_LETTERS],
         };
 
         let solution_vec: Vec<char> = WORDLE_LIST[0]
@@ -83,7 +83,7 @@ impl CWGameState {
     }
 
     pub fn crossword_insert_fragment(&mut self, f_idx: usize, x: usize, y: usize) {
-        assert!(f_idx < 26);
+        assert!(f_idx < NUM_OF_LETTERS);
         assert!(x < CROSSWORD_SIZE);
         assert!(y < CROSSWORD_SIZE);
 
@@ -110,7 +110,7 @@ impl CWGameState {
     }
 
     pub fn crossword_insert_tile(&mut self, t_idx: usize, x: usize, y: usize) {
-        assert!(t_idx < 26);
+        assert!(t_idx < NUM_OF_LETTERS);
         assert!(x < CROSSWORD_SIZE);
         assert!(y < CROSSWORD_SIZE);
 
@@ -148,8 +148,8 @@ impl CWGameState {
 
 pub struct Player {
     pub exp: u32,
-    pub fragments: [u32; 26],
-    pub tiles: [u32; 26],
+    pub fragments: [u32; NUM_OF_LETTERS],
+    pub tiles: [u32; NUM_OF_LETTERS],
 }
 
 #[derive(Clone)]

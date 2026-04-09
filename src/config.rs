@@ -1,6 +1,7 @@
 pub const CROSSWORD_SIZE: usize = 99;
 pub const CROSSWORD_CENTER: i32 = CROSSWORD_SIZE as i32 / 2;
 pub const FRAGMENT_EXP: u32 = 500;
+pub const NUM_OF_LETTERS: usize = 26;
 pub const TILE_EXP: u32 = 1000;
 pub const WORD_LENGTH: usize = 5;
 pub const WORDLE_LEVEL_EXP: u32 = 100;
