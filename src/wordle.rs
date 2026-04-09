@@ -56,17 +56,19 @@ impl CWGameState {
 
         for (yi, row) in crossword.fragment_exp.iter_mut().enumerate() {
             for (xi, fragment_exp) in row.iter_mut().enumerate() {
-                let mult =
-                    i32::abs(xi as i32 - CROSSWORD_CENTER) + i32::abs(yi as i32 - CROSSWORD_CENTER);
-                *fragment_exp = FRAGMENT_EXP * mult as u32;
+                let row_mul = i32::abs(yi as i32 - CROSSWORD_CENTER);
+                let col_mul = i32::abs(xi as i32 - CROSSWORD_CENTER);
+                let exp_mul = (row_mul + col_mul) as u32;
+                *fragment_exp = FRAGMENT_EXP * exp_mul;
             }
         }
 
         for (yi, row) in crossword.tile_exp.iter_mut().enumerate() {
             for (xi, tile_exp) in row.iter_mut().enumerate() {
-                let mult =
-                    i32::abs(xi as i32 - CROSSWORD_CENTER) + i32::abs(yi as i32 - CROSSWORD_CENTER);
-                *tile_exp = TILE_EXP * mult as u32;
+                let row_mul = i32::abs(yi as i32 - CROSSWORD_CENTER);
+                let col_mul = i32::abs(xi as i32 - CROSSWORD_CENTER);
+                let exp_mul = (row_mul + col_mul) as u32;
+                *tile_exp = TILE_EXP * exp_mul;
             }
         }
 
@@ -96,13 +98,21 @@ impl CWGameState {
 
         let player_has_fragment = self.player.fragments[f_idx] > 0;
         let fragment_dne_at_xy = self.crossword.fragment[y][x].is_none();
+        let can_place_frag = match (x, y) {
+            (0, 0) => true,
+            (0, _) => self.crossword.fragment[y - 1][x].is_some(),
+            (_, 0) => self.crossword.fragment[y][x - 1].is_some(),
+            _ => {
+                let frag_dse_across = self.crossword.fragment[y][x - 1].is_some();
+                let frag_dse_down = self.crossword.fragment[y - 1][x].is_some();
+                frag_dse_across || frag_dse_down
+            }
+        };
 
-        if player_has_fragment && fragment_dne_at_xy {
+        if player_has_fragment && fragment_dne_at_xy && can_place_frag {
             let letter = (f_idx as u8 + 'A' as u8) as char;
-
             self.player.fragments[f_idx] -= 1;
             self.crossword.fragment[y][x] = Some(letter);
-
             self.player.exp += self.crossword.fragment_exp[y][x];
             self.crossword.fragment_exp[y][x] = 0;
         }
@@ -112,9 +122,10 @@ impl CWGameState {
         assert!(t_idx < 26);
 
         let player_has_tile = self.player.tiles[t_idx] > 0;
+        let frag_dse_at_xy = self.crossword.fragment[y][x].is_some();
         let tile_dne_at_xy = self.crossword.tile[y][x].is_none();
 
-        if player_has_tile && tile_dne_at_xy {
+        if player_has_tile && frag_dse_at_xy && tile_dne_at_xy {
             let letter = (t_idx as u8 + 'A' as u8) as char;
 
             self.player.tiles[t_idx] -= 1;
