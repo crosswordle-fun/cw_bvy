@@ -4,7 +4,7 @@ pub mod plugins;
 pub mod wordle;
 
 use crate::plugins::{input::input_plugin, wordle::wordle_plugin};
-use bevy::{color::palettes::css::BLACK, prelude::*};
+use bevy::{color::palettes::tailwind::*, prelude::*};
 
 pub fn game_plugin(app: &mut App) {
     app.add_plugins(DefaultPlugins);
@@ -15,6 +15,6 @@ pub fn game_plugin(app: &mut App) {
 }
 
 fn setup_2d(mut cmd: Commands) {
-    cmd.insert_resource(ClearColor(Color::from(BLACK)));
+    cmd.insert_resource(ClearColor(Color::from(SLATE_900)));
     cmd.spawn(Camera2d);
 }

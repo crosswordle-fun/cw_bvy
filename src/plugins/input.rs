@@ -2,7 +2,7 @@ use crate::wordle::CWGameState;
 use bevy::{
     color::palettes::{
         css::{BLACK, WHITE},
-        tailwind::GRAY_500,
+        tailwind::*,
     },
     input::keyboard::KeyboardInput,
     prelude::*,
@@ -102,12 +102,16 @@ fn create_wordle_input(mut cmd: Commands) {
     let base_y_diff = (face_wh + base_h) / 2.;
     let y_pos = -720. / 3.;
 
+    let face_c = SLATE_200;
+    let base_c = SLATE_400;
+    let text_c = BLACK;
+
     for i in -2..3 {
         let tile_id = WordleInputTileId(i + 2);
-        let sprite_face = Sprite::from_color(WHITE, Vec2::splat(face_wh));
+        let sprite_face = Sprite::from_color(face_c, Vec2::splat(face_wh));
         let transform = Transform::from_xyz(i as f32 * (face_wh + gap_w), y_pos, 0.);
         let text_2d = Text2d::new("");
-        let text_color = TextColor(Color::from(BLACK));
+        let text_color = TextColor(Color::from(text_c));
         let font_size = face_wh / 2.;
         let text_size = TextFont::default().with_font_size(font_size);
 
@@ -120,13 +124,13 @@ fn create_wordle_input(mut cmd: Commands) {
             text_size,
         ))
         .with_children(|child| {
-            let sprite_base = Sprite::from_color(GRAY_500, Vec2::new(face_wh, base_h));
+            let sprite_base = Sprite::from_color(base_c, Vec2::new(face_wh, base_h));
             let transform = Transform::from_xyz(0., -base_y_diff, -1.);
 
             child.spawn((sprite_base, transform));
         });
 
-        let slot_sprite = Sprite::from_color(WHITE, Vec2::splat(face_wh));
+        let slot_sprite = Sprite::from_color(face_c, Vec2::splat(face_wh));
         let slot_transform = Transform::from_xyz(i as f32 * (face_wh + gap_w), y_pos - base_h, -2.);
         cmd.spawn((slot_sprite, slot_transform));
     }

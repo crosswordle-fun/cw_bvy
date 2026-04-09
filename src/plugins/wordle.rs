@@ -16,7 +16,7 @@ pub fn wordle_plugin(app: &mut App) {
 
 fn get_color_from_progress(progress: &Progress) -> (Color, Color) {
     match progress {
-        Progress::Absent => (GRAY_400.into(), GRAY_600.into()),
+        Progress::Absent => (SLATE_400.into(), SLATE_600.into()),
         Progress::Present => (YELLOW_400.into(), YELLOW_600.into()),
         Progress::Correct => (GREEN_400.into(), GREEN_600.into()),
     }

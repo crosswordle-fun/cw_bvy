@@ -76,6 +76,12 @@ impl CWGameState {
         let progress = wordle_progress(self.wordle.curr_level.solution, guess);
         self.wordle.curr_level.guess_letter.push(guess);
         self.wordle.curr_level.guess_progress.push(progress);
+    }
+
+    pub fn next_level(&mut self) {
+        let Some(progress) = self.wordle.curr_level.guess_progress.last() else {
+            return;
+        };
 
         if progress.iter().all(|p| matches!(p, Progress::Correct)) {
             self.player.exp += WORDLE_LEVEL_EXP;
