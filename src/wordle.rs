@@ -1,4 +1,7 @@
-pub const CROSSWORD_SIZE: usize = 100;
+pub const CROSSWORD_SIZE: usize = 99;
+pub const CROSSWORD_CENTER: i32 = CROSSWORD_SIZE as i32 / 2;
+pub const FRAGMENT_EXP: u32 = 500;
+pub const TILE_EXP: u32 = 1000;
 pub const WORD_LENGTH: usize = 5;
 pub const WORDLE_LEVEL_EXP: u32 = 100;
 pub const WORDLE_LIST: [&str; 100] = [
@@ -44,12 +47,28 @@ impl CWGameState {
             prev_levels: Vec::new(),
         };
 
-        let crossword = CrosswordGame {
+        let mut crossword = CrosswordGame {
             fragment: [[None; CROSSWORD_SIZE]; CROSSWORD_SIZE],
             fragment_exp: [[0; CROSSWORD_SIZE]; CROSSWORD_SIZE],
             tile: [[None; CROSSWORD_SIZE]; CROSSWORD_SIZE],
             tile_exp: [[0; CROSSWORD_SIZE]; CROSSWORD_SIZE],
         };
+
+        for (yi, row) in crossword.fragment_exp.iter_mut().enumerate() {
+            for (xi, fragment_exp) in row.iter_mut().enumerate() {
+                let mult =
+                    i32::abs(xi as i32 - CROSSWORD_CENTER) + i32::abs(yi as i32 - CROSSWORD_CENTER);
+                *fragment_exp = FRAGMENT_EXP * mult as u32;
+            }
+        }
+
+        for (yi, row) in crossword.tile_exp.iter_mut().enumerate() {
+            for (xi, tile_exp) in row.iter_mut().enumerate() {
+                let mult =
+                    i32::abs(xi as i32 - CROSSWORD_CENTER) + i32::abs(yi as i32 - CROSSWORD_CENTER);
+                *tile_exp = TILE_EXP * mult as u32;
+            }
+        }
 
         Self {
             player,
