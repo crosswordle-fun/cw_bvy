@@ -131,7 +131,7 @@ impl CWGameState {
 
     fn new_wordle_level(&self) -> WordleLevel {
         let level_id = self.wordle.prev_levels.len();
-        let solution_vec: Vec<char> = WORDLE_LIST[level_id]
+        let solution_vec: Vec<char> = WORDLE_LIST[level_id % WORDLE_LIST.len()]
             .chars()
             .into_iter()
             .map(|c| c.to_ascii_uppercase())
