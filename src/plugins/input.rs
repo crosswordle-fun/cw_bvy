@@ -1,3 +1,4 @@
+use crate::wordle::CWGameState;
 use bevy::{
     color::palettes::{
         css::{BLACK, WHITE},
@@ -16,6 +17,7 @@ pub fn input_plugin(app: &mut App) {
         (
             insert_letter,
             delete_letter,
+            submit_letters,
             update_letter.run_if(resource_changed::<WordleInput>),
         )
             .chain(),
@@ -52,6 +54,23 @@ fn delete_letter(mut wordle_input: ResMut<WordleInput>, button: Res<ButtonInput<
                 return;
             }
         }
+    }
+}
+
+fn submit_letters(
+    mut wordle_input: ResMut<WordleInput>,
+    mut game_state: ResMut<CWGameState>,
+    button: Res<ButtonInput<KeyCode>>,
+) {
+    if button.just_pressed(KeyCode::Enter) && wordle_input.0.iter().all(|l| l.is_some()) {
+        let mut guess = ['1'; 5];
+        for i in 0..5 {
+            guess[i] = wordle_input.0[i].unwrap();
+        }
+
+        game_state.wordle_submit_guess(guess);
+        println!("{:?}", game_state.wordle.curr_level.guess_letter);
+        wordle_input.0 = [None; 5];
     }
 }
 

@@ -5,7 +5,9 @@ use crate::{
     },
     helpers::wordle_progress,
 };
+use bevy::prelude::*;
 
+#[derive(Debug, Resource)]
 pub struct CWGameState {
     pub player: Player,
     pub wordle: WordleGame,
@@ -146,32 +148,34 @@ impl CWGameState {
     }
 }
 
+#[derive(Debug)]
 pub struct Player {
     pub exp: u32,
     pub fragments: [u32; NUM_OF_LETTERS],
     pub tiles: [u32; NUM_OF_LETTERS],
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct WordleGame {
     pub curr_level: WordleLevel,
     pub prev_levels: Vec<WordleLevel>,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct WordleLevel {
     pub solution: [char; WORD_LENGTH],
     pub guess_letter: Vec<[char; WORD_LENGTH]>,
     pub guess_progress: Vec<[Progress; WORD_LENGTH]>,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Progress {
     Absent,
     Present,
     Correct,
 }
 
+#[derive(Debug)]
 pub struct CrosswordGame {
     pub fragment: [[Option<char>; CROSSWORD_SIZE]; CROSSWORD_SIZE],
     pub fragment_exp: [[u32; CROSSWORD_SIZE]; CROSSWORD_SIZE],
