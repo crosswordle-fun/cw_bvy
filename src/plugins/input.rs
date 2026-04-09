@@ -9,17 +9,68 @@ use bevy::{
 
 pub fn input_plugin(app: &mut App) {
     app.add_systems(Startup, create_wordle_input);
+    app.insert_resource(WordleInput::default());
 
     app.add_systems(
         Update,
         (
-            toggle_visibility,
-            update_letter,
-            delete_letter,
             insert_letter,
+            delete_letter,
+            update_letter.run_if(resource_changed::<WordleInput>),
         )
             .chain(),
     );
+}
+
+#[derive(Resource, Default)]
+struct WordleInput([Option<char>; 5]);
+
+fn insert_letter(
+    mut wordle_input: ResMut<WordleInput>,
+    mut keyboard_input: MessageReader<KeyboardInput>,
+) {
+    for key in keyboard_input.read() {
+        let Some(smol_str) = key.text.as_ref() else {
+            return;
+        };
+
+        for l in wordle_input.0.iter_mut() {
+            let c = smol_str.chars().next().unwrap();
+            if l.is_none() && c.is_ascii_alphabetic() {
+                *l = Some(c.to_ascii_uppercase());
+                return;
+            }
+        }
+    }
+}
+
+fn delete_letter(mut wordle_input: ResMut<WordleInput>, button: Res<ButtonInput<KeyCode>>) {
+    if button.just_pressed(KeyCode::Backspace) {
+        for l in wordle_input.0.iter_mut().rev() {
+            if l.is_some() {
+                *l = None;
+                return;
+            }
+        }
+    }
+}
+
+fn update_letter(
+    mut query: Query<(&WordleInputTileId, &mut Text2d, &mut Visibility)>,
+    wordle_input: Res<WordleInput>,
+) {
+    for (id, mut text_2d, mut vis) in query.iter_mut() {
+        match wordle_input.0[id.0 as usize] {
+            Some(c) => {
+                text_2d.0 = c.to_ascii_uppercase().to_string();
+                *vis = Visibility::Visible;
+            }
+            None => {
+                text_2d.0 = String::new();
+                *vis = Visibility::Hidden;
+            }
+        }
+    }
 }
 
 #[derive(Debug, Component, PartialEq, Eq, PartialOrd, Ord)]
@@ -43,14 +94,12 @@ fn create_wordle_input(mut cmd: Commands) {
         let text_color = TextColor(Color::from(BLACK));
         let font_size = face_wh / 2.;
         let text_size = TextFont::default().with_font_size(font_size);
-        let visibility = Visibility::Hidden;
 
         cmd.spawn((
             tile_id,
             tile_letter,
             sprite_face,
             transform,
-            visibility,
             text_2d,
             text_color,
             text_size,
@@ -61,68 +110,5 @@ fn create_wordle_input(mut cmd: Commands) {
 
             child.spawn((sprite_base, transform));
         });
-    }
-}
-
-fn insert_letter(
-    mut query: Query<(&WordleInputTileId, &mut WordleInputTileLetter)>,
-    mut input: MessageReader<KeyboardInput>,
-) {
-    for key in input.read() {
-        let letter_option = key.text.as_ref();
-        let Some(smol_str) = letter_option else {
-            return;
-        };
-
-        if !smol_str.is_ascii() {
-            return;
-        }
-
-        for (_, mut letter) in query.iter_mut().sort::<&WordleInputTileId>() {
-            if letter.0.is_none() {
-                letter.0 = smol_str.chars().next();
-                return;
-            }
-        }
-    }
-}
-
-fn delete_letter(
-    mut query: Query<(&WordleInputTileId, &mut WordleInputTileLetter)>,
-    button: Res<ButtonInput<KeyCode>>,
-) {
-    if button.just_pressed(KeyCode::Backspace) {
-        for (_, mut letter) in query.iter_mut().sort::<&WordleInputTileId>().rev() {
-            if letter.0.is_some() {
-                letter.0 = None;
-                return;
-            }
-        }
-    }
-}
-
-fn update_letter(mut query: Query<(&WordleInputTileId, &WordleInputTileLetter, &mut Text2d)>) {
-    for (_, letter, mut text_2d) in query.iter_mut() {
-        match letter.0 {
-            Some(c) => {
-                text_2d.0 = c.to_ascii_uppercase().to_string();
-            }
-            None => {
-                text_2d.0 = "tf".to_string();
-            }
-        }
-    }
-}
-
-fn toggle_visibility(mut query: Query<(&WordleInputTileLetter, &mut Visibility)>) {
-    for (letter, mut vis) in query.iter_mut() {
-        match letter.0 {
-            Some(_) => {
-                *vis = Visibility::Visible;
-            }
-            None => {
-                *vis = Visibility::Hidden;
-            }
-        }
     }
 }
