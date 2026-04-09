@@ -1,7 +1,136 @@
+pub const WORD_LENGTH: usize = 5;
+pub const CROSSWORD_SIZE: usize = 100;
+pub const WORDLE_LIST: [&str; 100] = [
+    "crane", "slate", "brink", "charm", "glove", "proud", "waltz", "flint", "smoke", "jumpy",
+    "trace", "vigor", "blush", "candy", "mirth", "swoop", "knelt", "grape", "fable", "shard",
+    "plant", "cider", "house", "ocean", "quilt", "spark", "drift", "bacon", "lemon", "tiger",
+    "piano", "roast", "clove", "sniff", "badge", "coral", "diner", "ember", "froth", "gleam",
+    "hover", "inbox", "joker", "knead", "lilac", "maple", "nylon", "olive", "penny", "quirk",
+    "raven", "solar", "tonic", "urban", "vivid", "woven", "xylem", "yacht", "zesty", "adobe",
+    "bison", "comet", "droid", "elbow", "frost", "giant", "hazel", "ivory", "jolly", "karma",
+    "latch", "medal", "noble", "otter", "pearl", "queen", "radar", "safer", "tempo", "unify",
+    "valet", "weary", "xenon", "young", "zonal", "aisle", "briar", "cabin", "delta", "eager",
+    "faith", "golem", "honey", "ionic", "jaunt", "kayak", "lunar", "mango", "niche", "orbit",
+];
+
 pub struct CWGameState {
     pub player: Player,
     pub wordle: WordleGame,
     pub crossword: CrosswordGame,
+}
+
+impl CWGameState {
+    pub fn new() -> Self {
+        let player = Player {
+            exp: 0,
+            fragments: [0; 26],
+            tiles: [0; 26],
+        };
+
+        let solution_vec: Vec<char> = WORDLE_LIST[0]
+            .chars()
+            .into_iter()
+            .map(|c| c.to_ascii_uppercase())
+            .collect();
+        let solution = solution_vec.try_into().unwrap();
+        let curr_level = WordleLevel {
+            solution,
+            guess_letter: Vec::new(),
+            guess_progress: Vec::new(),
+        };
+        let wordle = WordleGame {
+            curr_level,
+            prev_levels: Vec::new(),
+        };
+
+        let crossword = CrosswordGame {
+            fragment: [[None; CROSSWORD_SIZE]; CROSSWORD_SIZE],
+            fragment_exp: [[0; CROSSWORD_SIZE]; CROSSWORD_SIZE],
+            tile: [[None; CROSSWORD_SIZE]; CROSSWORD_SIZE],
+            tile_exp: [[0; CROSSWORD_SIZE]; CROSSWORD_SIZE],
+        };
+
+        Self {
+            player,
+            wordle,
+            crossword,
+        }
+    }
+
+    pub fn wordle_submit_guess(&mut self, guess: [char; WORD_LENGTH]) {
+        assert!(guess.iter().all(|c| c.is_ascii_uppercase()));
+
+        let progress = wordle_progress(self.wordle.curr_level.solution, guess);
+        self.wordle.curr_level.guess_letter.push(guess);
+        self.wordle.curr_level.guess_progress.push(progress);
+    }
+
+    pub fn next_wordle_level(&mut self) {
+        if self
+            .wordle
+            .curr_level
+            .guess_progress
+            .last()
+            .is_some_and(|progress_array| {
+                progress_array
+                    .iter()
+                    .all(|p| matches!(p, Progress::Correct))
+            })
+        {
+            self.wordle.prev_levels.push(self.wordle.curr_level.clone());
+            self.wordle.curr_level = self.new_wordle_level();
+        }
+    }
+
+    pub fn crossword_insert_fragment(&mut self, f_idx: usize, x: usize, y: usize) {
+        assert!(f_idx < 26);
+
+        let player_has_fragment = self.player.fragments[f_idx] > 0;
+        let fragment_dne_at_xy = self.crossword.fragment[y][x].is_none();
+
+        if player_has_fragment && fragment_dne_at_xy {
+            let letter = (f_idx as u8 + 'A' as u8) as char;
+
+            self.player.fragments[f_idx] -= 1;
+            self.crossword.fragment[y][x] = Some(letter);
+
+            self.player.exp += self.crossword.fragment_exp[y][x];
+            self.crossword.fragment_exp[y][x] = 0;
+        }
+    }
+
+    pub fn crossword_insert_tile(&mut self, t_idx: usize, x: usize, y: usize) {
+        assert!(t_idx < 26);
+
+        let player_has_tile = self.player.tiles[t_idx] > 0;
+        let tile_dne_at_xy = self.crossword.tile[y][x].is_none();
+
+        if player_has_tile && tile_dne_at_xy {
+            let letter = (t_idx as u8 + 'A' as u8) as char;
+
+            self.player.tiles[t_idx] -= 1;
+            self.crossword.tile[y][x] = Some(letter);
+
+            self.player.exp += self.crossword.tile_exp[y][x];
+            self.crossword.tile_exp[y][x] = 0;
+        }
+    }
+
+    fn new_wordle_level(&self) -> WordleLevel {
+        let level_id = self.wordle.prev_levels.len();
+        let solution_vec: Vec<char> = WORDLE_LIST[level_id]
+            .chars()
+            .into_iter()
+            .map(|c| c.to_ascii_uppercase())
+            .collect();
+
+        let solution = solution_vec.try_into().unwrap();
+        WordleLevel {
+            solution,
+            guess_letter: Vec::new(),
+            guess_progress: Vec::new(),
+        }
+    }
 }
 
 pub struct Player {
@@ -10,17 +139,20 @@ pub struct Player {
     pub tiles: [u32; 26],
 }
 
+#[derive(Clone)]
 pub struct WordleGame {
     pub curr_level: WordleLevel,
     pub prev_levels: Vec<WordleLevel>,
 }
 
+#[derive(Clone)]
 pub struct WordleLevel {
-    pub solution: [char; 5],
-    pub guess_letter: Vec<[char; 5]>,
-    pub guess_progress: Vec<[Progress; 5]>,
+    pub solution: [char; WORD_LENGTH],
+    pub guess_letter: Vec<[char; WORD_LENGTH]>,
+    pub guess_progress: Vec<[Progress; WORD_LENGTH]>,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Progress {
     Absent,
     Present,
@@ -28,7 +160,40 @@ pub enum Progress {
 }
 
 pub struct CrosswordGame {
-    pub fragments: [[Option<char>; 100]; 100],
-    pub tiles: [[Option<char>; 100]; 100],
-    pub exp_rewards: [[u32; 100]; 100],
+    pub fragment: [[Option<char>; CROSSWORD_SIZE]; CROSSWORD_SIZE],
+    pub fragment_exp: [[u32; CROSSWORD_SIZE]; CROSSWORD_SIZE],
+    pub tile: [[Option<char>; CROSSWORD_SIZE]; CROSSWORD_SIZE],
+    pub tile_exp: [[u32; CROSSWORD_SIZE]; CROSSWORD_SIZE],
+}
+
+fn wordle_progress(
+    solution: [char; WORD_LENGTH],
+    guess: [char; WORD_LENGTH],
+) -> [Progress; WORD_LENGTH] {
+    let mut hints = [Progress::Absent; WORD_LENGTH];
+    let mut unmatched_solution = [None; WORD_LENGTH];
+
+    for i in 0..WORD_LENGTH {
+        if solution[i] == guess[i] {
+            hints[i] = Progress::Correct;
+        } else {
+            unmatched_solution[i] = Some(solution[i]);
+        }
+    }
+
+    for i in 0..WORD_LENGTH {
+        if hints[i] == Progress::Correct {
+            continue;
+        }
+
+        if let Some(match_index) = unmatched_solution
+            .iter()
+            .position(|candidate| *candidate == Some(guess[i]))
+        {
+            hints[i] = Progress::Present;
+            unmatched_solution[match_index] = None;
+        }
+    }
+
+    hints
 }
