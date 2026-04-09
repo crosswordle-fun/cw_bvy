@@ -75,8 +75,6 @@ fn update_letter(
 
 #[derive(Debug, Component, PartialEq, Eq, PartialOrd, Ord)]
 pub struct WordleInputTileId(i32);
-#[derive(Component)]
-pub struct WordleInputTileLetter(pub Option<char>);
 
 fn create_wordle_input(mut cmd: Commands) {
     let face_wh = 128.;
@@ -87,7 +85,6 @@ fn create_wordle_input(mut cmd: Commands) {
 
     for i in -2..3 {
         let tile_id = WordleInputTileId(i + 2);
-        let tile_letter = WordleInputTileLetter(None);
         let sprite_face = Sprite::from_color(WHITE, Vec2::splat(face_wh));
         let transform = Transform::from_xyz(i as f32 * (face_wh + gap_w), y_pos, 0.);
         let text_2d = Text2d::new("");
@@ -97,7 +94,6 @@ fn create_wordle_input(mut cmd: Commands) {
 
         cmd.spawn((
             tile_id,
-            tile_letter,
             sprite_face,
             transform,
             text_2d,
@@ -110,5 +106,9 @@ fn create_wordle_input(mut cmd: Commands) {
 
             child.spawn((sprite_base, transform));
         });
+
+        let slot_sprite = Sprite::from_color(WHITE, Vec2::splat(face_wh));
+        let slot_transform = Transform::from_xyz(i as f32 * (face_wh + gap_w), y_pos - base_h, -2.);
+        cmd.spawn((slot_sprite, slot_transform));
     }
 }
