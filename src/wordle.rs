@@ -1,5 +1,6 @@
-pub const WORD_LENGTH: usize = 5;
 pub const CROSSWORD_SIZE: usize = 100;
+pub const WORD_LENGTH: usize = 5;
+pub const WORDLE_LEVEL_EXP: u32 = 100;
 pub const WORDLE_LIST: [&str; 100] = [
     "crane", "slate", "brink", "charm", "glove", "proud", "waltz", "flint", "smoke", "jumpy",
     "trace", "vigor", "blush", "candy", "mirth", "swoop", "knelt", "grape", "fable", "shard",
@@ -63,20 +64,9 @@ impl CWGameState {
         let progress = wordle_progress(self.wordle.curr_level.solution, guess);
         self.wordle.curr_level.guess_letter.push(guess);
         self.wordle.curr_level.guess_progress.push(progress);
-    }
 
-    pub fn next_wordle_level(&mut self) {
-        if self
-            .wordle
-            .curr_level
-            .guess_progress
-            .last()
-            .is_some_and(|progress_array| {
-                progress_array
-                    .iter()
-                    .all(|p| matches!(p, Progress::Correct))
-            })
-        {
+        if progress.iter().all(|p| matches!(p, Progress::Correct)) {
+            self.player.exp += WORDLE_LEVEL_EXP;
             self.wordle.prev_levels.push(self.wordle.curr_level.clone());
             self.wordle.curr_level = self.new_wordle_level();
         }
