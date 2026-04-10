@@ -14,6 +14,41 @@ pub struct CWGameState {
     pub crossword: CrosswordGame,
 }
 
+#[derive(Debug)]
+pub struct Player {
+    pub exp: u32,
+    pub fragments: [u32; NUM_OF_LETTERS],
+    pub tiles: [u32; NUM_OF_LETTERS],
+}
+
+#[derive(Clone, Debug)]
+pub struct WordleGame {
+    pub curr_level: WordleLevel,
+    pub prev_levels: Vec<WordleLevel>,
+}
+
+#[derive(Clone, Debug)]
+pub struct WordleLevel {
+    pub solution: [char; WORD_LENGTH],
+    pub guess_letter: Vec<[char; WORD_LENGTH]>,
+    pub guess_progress: Vec<[Progress; WORD_LENGTH]>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Progress {
+    Absent,
+    Present,
+    Correct,
+}
+
+#[derive(Debug)]
+pub struct CrosswordGame {
+    pub fragment: [[Option<char>; CROSSWORD_SIZE]; CROSSWORD_SIZE],
+    pub fragment_exp: [[u32; CROSSWORD_SIZE]; CROSSWORD_SIZE],
+    pub tile: [[Option<char>; CROSSWORD_SIZE]; CROSSWORD_SIZE],
+    pub tile_exp: [[u32; CROSSWORD_SIZE]; CROSSWORD_SIZE],
+}
+
 impl CWGameState {
     pub fn new() -> Self {
         let player = Player {
@@ -152,39 +187,4 @@ impl CWGameState {
             guess_progress: Vec::new(),
         }
     }
-}
-
-#[derive(Debug)]
-pub struct Player {
-    pub exp: u32,
-    pub fragments: [u32; NUM_OF_LETTERS],
-    pub tiles: [u32; NUM_OF_LETTERS],
-}
-
-#[derive(Clone, Debug)]
-pub struct WordleGame {
-    pub curr_level: WordleLevel,
-    pub prev_levels: Vec<WordleLevel>,
-}
-
-#[derive(Clone, Debug)]
-pub struct WordleLevel {
-    pub solution: [char; WORD_LENGTH],
-    pub guess_letter: Vec<[char; WORD_LENGTH]>,
-    pub guess_progress: Vec<[Progress; WORD_LENGTH]>,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Progress {
-    Absent,
-    Present,
-    Correct,
-}
-
-#[derive(Debug)]
-pub struct CrosswordGame {
-    pub fragment: [[Option<char>; CROSSWORD_SIZE]; CROSSWORD_SIZE],
-    pub fragment_exp: [[u32; CROSSWORD_SIZE]; CROSSWORD_SIZE],
-    pub tile: [[Option<char>; CROSSWORD_SIZE]; CROSSWORD_SIZE],
-    pub tile_exp: [[u32; CROSSWORD_SIZE]; CROSSWORD_SIZE],
 }
