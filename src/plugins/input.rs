@@ -1,9 +1,9 @@
-use crate::wordle::CWGameState;
+use crate::{
+    plugins::states::GameState,
+    wordle::{CWGameState, Progress},
+};
 use bevy::{
-    color::palettes::{
-        css::{BLACK, WHITE},
-        tailwind::*,
-    },
+    color::palettes::{css::BLACK, tailwind::*},
     input::keyboard::KeyboardInput,
     prelude::*,
 };
@@ -11,16 +11,23 @@ use bevy::{
 pub fn input_plugin(app: &mut App) {
     app.add_systems(Startup, create_wordle_input);
     app.insert_resource(WordleInput::default());
+    app.insert_state(GameState::LevelInProgress);
 
     app.add_systems(
         Update,
-        (
-            insert_letter,
-            delete_letter,
-            submit_letters,
-            update_letter.run_if(resource_changed::<WordleInput>),
-        )
-            .chain(),
+        (update_letter.run_if(resource_changed::<WordleInput>),).chain(),
+    );
+
+    app.add_systems(
+        Update,
+        (insert_letter, delete_letter, submit_letters)
+            .chain()
+            .run_if(in_state(GameState::LevelInProgress)),
+    );
+
+    app.add_systems(
+        Update,
+        next_level.run_if(in_state(GameState::LevelComplete)),
     );
 }
 
@@ -60,6 +67,7 @@ fn delete_letter(mut wordle_input: ResMut<WordleInput>, button: Res<ButtonInput<
 fn submit_letters(
     mut wordle_input: ResMut<WordleInput>,
     mut game_state: ResMut<CWGameState>,
+    mut next_state: ResMut<NextState<GameState>>,
     button: Res<ButtonInput<KeyCode>>,
 ) {
     if button.just_pressed(KeyCode::Enter) && wordle_input.0.iter().all(|l| l.is_some()) {
@@ -71,6 +79,26 @@ fn submit_letters(
         game_state.wordle_submit_guess(guess);
         println!("{:?}", game_state.wordle.curr_level.guess_letter);
         wordle_input.0 = [None; 5];
+    }
+
+    if game_state
+        .wordle
+        .curr_level
+        .guess_progress
+        .ends_with(&[[Progress::Correct; 5]])
+    {
+        next_state.set(GameState::LevelComplete);
+    }
+}
+
+fn next_level(
+    mut game_state: ResMut<CWGameState>,
+    mut next_state: ResMut<NextState<GameState>>,
+    button: Res<ButtonInput<KeyCode>>,
+) {
+    if button.just_pressed(KeyCode::Enter) {
+        game_state.next_level();
+        next_state.set(GameState::LevelInProgress);
     }
 }
 
